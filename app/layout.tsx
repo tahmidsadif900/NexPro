@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { ThemeProvider } from '@/lib/store/themeContext';
 import { CurrencyProvider } from '@/lib/store/currencyContext';
 import { NotificationProvider } from '@/lib/store/notificationsContext';
 import { AuthProvider } from '@/lib/store/authContext';
@@ -20,22 +21,24 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col font-sans">
-        <CurrencyProvider>
-          <NotificationProvider>
-            <AuthProvider>
-              <CartProvider>
-                <Navbar />
-                <main className="flex-1">
-                  {children}
-                </main>
-                <Footer />
-                <CartDrawer />
-              </CartProvider>
-            </AuthProvider>
-          </NotificationProvider>
-        </CurrencyProvider>
+    <html lang="en" suppressHydrationWarning>
+      <body className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased min-h-screen flex flex-col font-sans transition-colors duration-300">
+        <ThemeProvider>
+          <CurrencyProvider>
+            <NotificationProvider>
+              <AuthProvider>
+                <CartProvider>
+                  <Navbar />
+                  <main className="flex-1">
+                    {children}
+                  </main>
+                  <Footer />
+                  <CartDrawer />
+                </CartProvider>
+              </AuthProvider>
+            </NotificationProvider>
+          </CurrencyProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -6,13 +6,21 @@ import { db } from '@/lib/db';
 import { LoginSchema } from '@/lib/validations/auth';
 import { authConfig } from '@/auth.config';
 
+function getPrismaAdapter() {
+  try {
+    return PrismaAdapter(db);
+  } catch (e) {
+    return undefined;
+  }
+}
+
 export const {
   handlers: { GET, POST },
   auth,
   signIn,
   signOut,
 } = NextAuth({
-  adapter: PrismaAdapter(db),
+  adapter: getPrismaAdapter(),
   session: {
     strategy: 'jwt',
     maxAge: 30 * 24 * 60 * 60, // 30 Days session lifetime
@@ -37,7 +45,6 @@ export const {
         const { email, password } = validatedFields.data;
 
         try {
-          // Look up user in PostgreSQL via Prisma
           const user = await (db as any).user.findUnique({
             where: { email },
           });
@@ -46,7 +53,6 @@ export const {
             return null;
           }
 
-          // Cryptographic timing-safe bcrypt comparison
           const passwordsMatch = await bcrypt.compare(password, user.passwordHash);
 
           if (!passwordsMatch) {
@@ -71,7 +77,6 @@ export const {
   ],
   callbacks: {
     async signIn({ user, account }) {
-      // 1-Click Social Login (Google & Apple OAuth) with Secure Account Linking
       if (account && (account.provider === 'google' || account.provider === 'apple')) {
         if (!user.email) return false;
 
@@ -82,7 +87,6 @@ export const {
           });
 
           if (existingUser) {
-            // Check if this provider is already linked
             const isAlreadyLinked = existingUser.accounts?.some(
               (acc: any) => acc.provider === account.provider
             );
@@ -105,7 +109,6 @@ export const {
               });
             }
 
-            // Ensure user object has correct role for the subsequent JWT callback
             user.role = existingUser.role;
             user.phoneNumber = existingUser.phoneNumber;
             user.isVerified = existingUser.isVerified;
@@ -125,7 +128,6 @@ export const {
         token.isVerified = user.isVerified;
       }
 
-      // Handle client-side session mutation updates
       if (trigger === 'update' && session?.user) {
         token.name = session.user.name;
         token.role = session.user.role;

@@ -63,10 +63,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
   return (
     <>
-      <div className="group relative bg-white rounded-2xl border border-slate-200/90 hover:border-emerald-500/40 hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden">
+      <div className="group relative bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 hover:border-emerald-500/40 dark:hover:border-emerald-500/40 hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden">
         
         {/* Top Badges & Image Container */}
-        <div className="relative aspect-4/3 w-full bg-slate-50 overflow-hidden">
+        <div className="relative aspect-4/3 w-full bg-slate-50 dark:bg-slate-800/60 overflow-hidden">
           <Link href={`/products/${product.id}`} className="block w-full h-full">
             <img
               src={product.image}
@@ -98,7 +98,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           {/* Wishlist Heart Button */}
           <button
             onClick={handleWishlistToggle}
-            className="absolute top-3 right-3 p-2 bg-white/90 hover:bg-white text-slate-700 hover:text-rose-500 rounded-full shadow-md backdrop-blur-xs transition-colors"
+            className="absolute top-3 right-3 p-2 bg-white/90 dark:bg-slate-800/90 hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-rose-500 rounded-full shadow-md backdrop-blur-xs transition-colors"
             aria-label="Add to wishlist"
           >
             <Heart className={`w-4 h-4 ${isFavorite ? 'text-rose-500 fill-rose-500' : ''}`} />
@@ -107,7 +107,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           {/* Quick Dosage Calculator Overlay Button */}
           <button
             onClick={openDosageModal}
-            className="absolute bottom-2.5 left-2.5 right-2.5 py-1.5 px-3 bg-slate-900/85 hover:bg-emerald-700 text-white text-[11px] font-bold rounded-xl backdrop-blur-md opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 shadow-lg"
+            className="absolute bottom-2.5 left-2.5 right-2.5 py-1.5 px-3 bg-slate-900/90 dark:bg-slate-950/90 hover:bg-emerald-700 text-white text-[11px] font-bold rounded-xl backdrop-blur-md opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 shadow-lg"
           >
             <Calculator className="w-3.5 h-3.5 text-teal-400" />
             <span>Calculate Pet Dose for this Medicine</span>
@@ -118,13 +118,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         <div className="p-4 flex-1 flex flex-col justify-between">
           <div>
             {/* Species Badges & Category */}
-            <div className="flex items-center justify-between text-xs text-slate-500 mb-1.5">
-              <span className="text-emerald-700 font-semibold text-[11px] uppercase tracking-wider">
+            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1.5">
+              <span className="text-emerald-700 dark:text-emerald-400 font-semibold text-[11px] uppercase tracking-wider">
                 {product.category}
               </span>
               <div className="flex items-center gap-1">
                 {product.species.map(s => (
-                  <span key={s} className="bg-slate-100 text-slate-700 text-[10px] font-bold px-1.5 py-0.5 rounded">
+                  <span key={s} className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold px-1.5 py-0.5 rounded">
                     {s}
                   </span>
                 ))}
@@ -133,12 +133,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
             {/* Product Title */}
             <Link href={`/products/${product.id}`}>
-              <h3 className="text-sm font-bold text-slate-900 hover:text-emerald-700 transition-colors line-clamp-2 leading-snug">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors line-clamp-2 leading-snug">
                 {product.name}
               </h3>
             </Link>
 
-            <p className="text-xs text-slate-500 line-clamp-1 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
               {product.genericName} • {product.brand}
             </p>
 
@@ -146,19 +146,19 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             <div className="flex items-center gap-1.5 mt-2">
               <div className="flex items-center text-amber-400">
                 <Star className="w-3.5 h-3.5 fill-amber-400" />
-                <span className="text-xs font-bold text-slate-800 ml-1">{product.rating}</span>
+                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 ml-1">{product.rating}</span>
               </div>
               <span className="text-xs text-slate-400">({product.reviewCount} reviews)</span>
-              <span className="text-slate-300">•</span>
-              <span className="text-[11px] text-slate-500 font-mono">{product.packSize}</span>
+              <span className="text-slate-300 dark:text-slate-600">•</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">{product.packSize}</span>
             </div>
           </div>
 
           {/* Pricing & Add to Cart */}
-          <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
             <div>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-base font-extrabold text-slate-900">
+                <span className="text-base font-extrabold text-slate-900 dark:text-white">
                   {formatPrice(product.price)}
                 </span>
                 {product.originalPrice && (
@@ -167,7 +167,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                   </span>
                 )}
               </div>
-              <span className="text-[10px] text-emerald-700 font-semibold block">
+              <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold block">
                 Auto-refill & save 10%
               </span>
             </div>
@@ -180,7 +180,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                   ? 'bg-emerald-800 text-white'
                   : product.inStock
                   ? 'bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95'
-                  : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                  : 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed'
               }`}
             >
               {isAdded ? (
