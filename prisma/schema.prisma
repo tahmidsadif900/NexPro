@@ -1,0 +1,201 @@
+// Prisma Schema for PetMediCare Enterprise Authentication & Pet Medicine Platform
+// Database Provider: PostgreSQL
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  CUSTOMER
+  VET
+  ADMIN
+}
+
+enum OrderStatus {
+  PLACED
+  PHARMACIST_REVIEW
+  APPROVED
+  DISPENSED
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+enum RxStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// --------------------------------------------------------
+// NextAuth.js v5 (Auth.js) Enterprise Models
+// --------------------------------------------------------
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?   // Nullable for OAuth-only users
+  phoneNumber   String?   @unique
+  role          Role      @default(CUSTOMER)
+  isVerified    Boolean   @default(false)
+
+  // NextAuth Relations
+  accounts      Account[]
+  sessions      Session[]
+
+  // Domain Relations
+  pets          Pet[]
+  orders        Order[]
+  prescriptions Prescription[]
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([email])
+  @@index([phoneNumber])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  email     String
+  token     String   @unique
+  expires   DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email])
+  @@index([token])
+}
+
+// --------------------------------------------------------
+// Pet & Medicine Domain Models
+// --------------------------------------------------------
+
+model Pet {
+  id                String   @id @default(cuid())
+  userId            String
+  name              String
+  species           String
+  breed             String?
+  age               Float
+  ageUnit           String   @default("years")
+  weight            Float
+  weightUnit        String   @default("kg")
+  gender            String
+  isNeutered        Boolean  @default(true)
+  allergies         String[] @default([])
+  chronicConditions String[] @default([])
+  microchipNumber   String?
+  avatar            String?
+
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Prescription {
+  id               String    @id @default(cuid())
+  userId           String
+  petName          String
+  petSpecies       String
+  petAge           String?
+  petWeight        String?
+  vetName          String
+  vetClinic        String
+  vetLicenseNumber String
+  dateIssued       DateTime
+  expiryDate       DateTime
+  fileUrl          String
+  fileName         String
+  status           RxStatus  @default(PENDING)
+  pharmacistNotes  String?
+  refillsAllowed   Int       @default(3)
+  refillsRemaining Int       @default(3)
+
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Order {
+  id                  String      @id @default(cuid())
+  userId              String?
+  orderNumber         String      @unique
+  subtotal            Float
+  discount            Float       @default(0)
+  shipping            Float       @default(0)
+  tax                 Float       @default(0)
+  total               Float
+  currency            String      @default("USD")
+  paymentMethod       String
+  paymentStatus       String      @default("PENDING")
+  orderStatus         OrderStatus @default(PLACED)
+  trackingNumber      String      @unique
+  estimatedDelivery   String
+  prescriptionId      String?
+  
+  // Shipping Address JSON
+  shippingAddress     Json
+  
+  // Order Items JSON
+  items               Json
+
+  user                User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  @@index([userId])
+  @@index([orderNumber])
+}
