@@ -1,0 +1,123 @@
+import { PetProfile, ProductReview } from '../types';
+
+export const INITIAL_PETS: PetProfile[] = [
+  {
+    id: 'pet-1',
+    name: 'Maximus (Max)',
+    species: 'Dog',
+    breed: 'Golden Retriever',
+    age: 4,
+    ageUnit: 'years',
+    weight: 31.5,
+    weightUnit: 'kg',
+    gender: 'male',
+    isNeutered: true,
+    allergies: ['Beef Protein', 'Chicken Meal'],
+    chronicConditions: ['Seasonal Canine Atopic Dermatitis', 'Mild Hip Dysplasia'],
+    currentMedications: ['Apoquel 16mg', 'Cosequin DS Plus MSM'],
+    microchipNumber: '985141002938102',
+    avatar: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=400&q=80',
+    birthDate: '2022-04-12',
+    lastVetVisit: '2026-06-15',
+    insuranceProvider: 'Trupanion Pet Health',
+    insurancePolicyNumber: 'TRU-88492-MAX'
+  },
+  {
+    id: 'pet-2',
+    name: 'Luna',
+    species: 'Cat',
+    breed: 'British Shorthair',
+    age: 3,
+    ageUnit: 'years',
+    weight: 4.2,
+    weightUnit: 'kg',
+    gender: 'female',
+    isNeutered: true,
+    allergies: ['None known'],
+    chronicConditions: ['Feline Lower Urinary Tract Sensitivity'],
+    currentMedications: ['Revolution Plus Spot-On', 'Royal Canin Urinary S/O'],
+    microchipNumber: '985141008749103',
+    avatar: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=400&q=80',
+    birthDate: '2023-01-20',
+    lastVetVisit: '2026-05-10',
+    insuranceProvider: 'Nationwide Pet',
+    insurancePolicyNumber: 'NW-99210-LUNA'
+  },
+  {
+    id: 'pet-3',
+    name: 'Barnaby',
+    species: 'Small Pet',
+    breed: 'Holland Lop Rabbit',
+    age: 2,
+    ageUnit: 'years',
+    weight: 1.8,
+    weightUnit: 'kg',
+    gender: 'male',
+    isNeutered: true,
+    allergies: ['Alfalfa pellets high calcium'],
+    chronicConditions: ['Sensitive Cecotrope Production'],
+    currentMedications: ['Oxbow Critical Care (as needed)', 'Simethicone drops'],
+    avatar: 'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=crop&w=400&q=80',
+    birthDate: '2024-03-08',
+    lastVetVisit: '2026-07-02'
+  }
+];
+
+export const INITIAL_REVIEWS: ProductReview[] = [
+  {
+    id: 'rev-1',
+    productId: 'bravecto-chewable-dog',
+    userName: 'Sarah Williams',
+    userLocation: 'Austin, TX',
+    petName: 'Rocky (German Shepherd)',
+    petType: 'Dog',
+    rating: 5,
+    date: '2026-07-28',
+    title: 'Zero ticks for 3 months straight! Life changer.',
+    comment: 'Living near the woods in Texas, our German Shepherd used to pick up ticks weekly. Bravecto has kept him completely flea and tick free for the full 12 weeks. He thinks it is a delicious pork treat!',
+    verifiedBuyer: true,
+    helpfulCount: 42
+  },
+  {
+    id: 'rev-2',
+    productId: 'bravecto-chewable-dog',
+    userName: 'Tanvir Ahmed',
+    userLocation: 'Dhaka, Bangladesh',
+    petName: 'Bruno (Labrador)',
+    petType: 'Dog',
+    rating: 5,
+    date: '2026-07-15',
+    title: 'Fast delivery & authentic batch with original QR verify',
+    comment: 'Super fast delivery and the medicine was 100% authentic with factory seal intact. Pharmacist verified my prescription within 10 minutes.',
+    verifiedBuyer: true,
+    helpfulCount: 19
+  },
+  {
+    id: 'rev-3',
+    productId: 'apoquel-tablets-dogs',
+    userName: 'David Miller',
+    userLocation: 'Seattle, WA',
+    petName: 'Bella (French Bulldog)',
+    petType: 'Dog',
+    rating: 5,
+    date: '2026-07-20',
+    title: 'Stopped paw chewing within 4 hours!',
+    comment: 'Bella was licking her red raw paws constantly due to grass allergies. Apoquel provided immediate calm. She can finally sleep peacefully at night without the cone.',
+    verifiedBuyer: true,
+    helpfulCount: 38
+  },
+  {
+    id: 'rev-4',
+    productId: 'simparica-trio-dogs',
+    userName: 'Jessica Chen',
+    userLocation: 'San Francisco, CA',
+    petName: 'Milo (Golden Retriever)',
+    petType: 'Dog',
+    rating: 5,
+    date: '2026-08-01',
+    title: 'The best all-in-one monthly prevention',
+    comment: 'Eliminates the headache of giving 3 separate pills for heartworm, ticks, and worms. Milo swallows it like a snack.',
+    verifiedBuyer: true,
+    helpfulCount: 27
+  }
+];

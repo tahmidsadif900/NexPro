@@ -1,0 +1,72 @@
+import { VetDoctor } from '../types';
+
+export const VET_DOCTORS: VetDoctor[] = [
+  {
+    id: 'vet-dr-sarah-jenkins',
+    name: 'Dr. Sarah Jenkins, DVM, DACVIM',
+    degrees: 'Doctor of Veterinary Medicine, Board Certified Small Animal Internal Medicine',
+    specialization: 'Internal Medicine & Canine Oncology',
+    experienceYears: 14,
+    rating: 4.98,
+    reviewCount: 312,
+    consultationFee: 35.00,
+    availableSlots: ['Today 02:00 PM', 'Today 04:30 PM', 'Tomorrow 10:00 AM', 'Tomorrow 03:15 PM'],
+    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=400&q=80',
+    bio: 'Former clinical professor at Cornell Veterinary College. Specializes in complex chronic illnesses, cardiology, and difficult allergy management.',
+    clinic: 'Metropolitan Veterinary Referral Center',
+    licenseNumber: 'VET-NY-984210',
+    languages: ['English', 'Spanish'],
+    isOnline: true
+  },
+  {
+    id: 'vet-dr-arif-chowdhury',
+    name: 'Dr. Arif Chowdhury, DVM, MRCVS',
+    degrees: 'DVM (BAU), MSc Veterinary Surgery & Radiology (Edinburgh)',
+    specialization: 'Orthopedics, Soft Tissue & Pain Management',
+    experienceYears: 12,
+    rating: 4.95,
+    reviewCount: 240,
+    consultationFee: 30.00,
+    availableSlots: ['Today 03:00 PM', 'Today 06:00 PM', 'Tomorrow 11:30 AM', 'Tomorrow 05:00 PM'],
+    avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=400&q=80',
+    bio: 'Dedicated veterinary surgeon with over a decade of experience treating companion animals across Europe and South Asia.',
+    clinic: 'PetCare Specialist Hospital',
+    licenseNumber: 'VET-BD-44109',
+    languages: ['English', 'Bengali'],
+    isOnline: true
+  },
+  {
+    id: 'vet-dr-elena-rostova',
+    name: 'Dr. Elena Rostova, DVM, DABVP (Feline)',
+    degrees: 'Doctor of Veterinary Medicine, Certified Feline Practice Specialist',
+    specialization: 'Feline Specific Medicine, Behavior & Geriatric Cats',
+    experienceYears: 10,
+    rating: 4.96,
+    reviewCount: 188,
+    consultationFee: 32.00,
+    availableSlots: ['Today 05:00 PM', 'Tomorrow 09:00 AM', 'Tomorrow 02:00 PM'],
+    avatar: 'https://images.unsplash.com/photo-1594824813583-059e0a2936aa?auto=format&fit=crop&w=400&q=80',
+    bio: 'Passionate feline advocate certified in low-stress handling and specialized feline chronic kidney disease, diabetes, and hyperthyroidism.',
+    clinic: 'Purrfect Care Feline Clinic',
+    licenseNumber: 'VET-CA-672190',
+    languages: ['English', 'Russian'],
+    isOnline: false
+  },
+  {
+    id: 'vet-dr-marcus-vance',
+    name: 'Dr. Marcus Vance, DVM (Exotics & Avian)',
+    degrees: 'DVM, Association of Avian Veterinarians (AAV) Fellow',
+    specialization: 'Avian, Reptile & Small Mammal Medicine',
+    experienceYears: 16,
+    rating: 4.99,
+    reviewCount: 420,
+    consultationFee: 40.00,
+    availableSlots: ['Today 01:30 PM', 'Tomorrow 10:30 AM', 'Tomorrow 04:00 PM'],
+    avatar: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=400&q=80',
+    bio: 'Nationally recognized authority on exotic animal medicine, bird nutrition, GI stasis in rabbits, and reptile metabolic care.',
+    clinic: 'Exotic & Avian Wellness Pavilion',
+    licenseNumber: 'VET-TX-881902',
+    languages: ['English'],
+    isOnline: true
+  }
+];
