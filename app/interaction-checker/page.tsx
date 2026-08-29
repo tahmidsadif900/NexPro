@@ -6,7 +6,6 @@ import {
   Info, AlertOctagon, Sparkles, Plus, Trash2, ArrowRight 
 } from 'lucide-react';
 import { DRUG_INTERACTIONS } from '@/lib/data/interactionsData';
-import { INITIAL_PRODUCTS } from '@/lib/data/initialProducts';
 
 export default function InteractionCheckerPage() {
   const [selectedMeds, setSelectedMeds] = useState<string[]>([

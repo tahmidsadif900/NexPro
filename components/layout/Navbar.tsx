@@ -14,10 +14,11 @@ import { useCart } from '@/lib/store/cartContext';
 import { useCurrency } from '@/lib/store/currencyContext';
 import { useAuth } from '@/lib/store/authContext';
 import { useTheme } from '@/lib/store/themeContext';
-import { INITIAL_PRODUCTS } from '@/lib/data/initialProducts';
 import { Product, Currency } from '@/lib/types';
+import { useProducts } from '@/lib/hooks/useProducts';
 
 export const Navbar: React.FC = () => {
+  const { products: liveProducts } = useProducts();
   const router = useRouter();
   const pathname = usePathname();
   const { itemCount, total, openCartDrawer } = useCart();
@@ -37,7 +38,7 @@ export const Navbar: React.FC = () => {
   useEffect(() => {
     if (searchQuery.trim().length > 1) {
       const q = searchQuery.toLowerCase();
-      const filtered = INITIAL_PRODUCTS.filter(p => 
+      const filtered = liveProducts.filter(p => 
         p.name.toLowerCase().includes(q) ||
         p.genericName.toLowerCase().includes(q) ||
         p.brand.toLowerCase().includes(q) ||
@@ -50,7 +51,7 @@ export const Navbar: React.FC = () => {
       setSearchResults([]);
       setIsSearchOpen(false);
     }
-  }, [searchQuery]);
+  }, [searchQuery, liveProducts]);
 
   // Click outside handlers separated to prevent premature event interception
   useEffect(() => {

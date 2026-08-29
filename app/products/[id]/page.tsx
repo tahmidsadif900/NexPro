@@ -8,8 +8,8 @@ import {
   RotateCcw, CheckCircle2, AlertTriangle, Calculator, 
   FileText, Clock, Utensils, Award, Sparkles, Dog, Cat, Bird 
 } from 'lucide-react';
-import { INITIAL_PRODUCTS } from '@/lib/data/initialProducts';
 import { INITIAL_REVIEWS } from '@/lib/data/samplePets';
+import { useProducts } from '@/lib/hooks/useProducts';
 import { ProductCard } from '@/components/products/ProductCard';
 import { DosageCalculatorModal } from '@/components/products/DosageCalculatorModal';
 import { RxUploadModal } from '@/components/products/RxUploadModal';
@@ -23,19 +23,7 @@ export default function ProductDetailPage() {
   const params = useParams();
   const id = params?.id as string;
 
-  const product = INITIAL_PRODUCTS.find(p => p.id === id);
-  if (!product) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
-        <h2 className="text-2xl font-bold text-slate-900">Medication Not Found in Catalog</h2>
-        <p className="text-xs text-slate-500">The product SKU you requested may have been relocated.</p>
-        <Link href="/products" className="px-5 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-bold inline-block">
-          Browse All Medications →
-        </Link>
-      </div>
-    );
-  }
-
+  const { products, loading: productsLoading } = useProducts();
   const { addItem } = useCart();
   const { formatPrice } = useCurrency();
   const { wishlist, toggleWishlist, pets } = useAuth();
@@ -48,8 +36,30 @@ export default function ProductDetailPage() {
   const [isRxModalOpen, setIsRxModalOpen] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
 
+  const product = products.find(p => p.id === id);
+
+  if (!product) {
+    if (productsLoading) {
+      return (
+        <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
+          <div className="w-10 h-10 mx-auto border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin" />
+          <p className="text-sm font-bold text-slate-500">Fetching medication record from dispensary…</p>
+        </div>
+      );
+    }
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
+        <h2 className="text-2xl font-bold text-slate-900">Medication Not Found in Catalog</h2>
+        <p className="text-xs text-slate-500">The product SKU you requested may have been relocated.</p>
+        <Link href="/products" className="px-5 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-bold inline-block">
+          Browse All Medications →
+        </Link>
+      </div>
+    );
+  }
+
   const isFavorite = wishlist.includes(product.id);
-  const relatedProducts = INITIAL_PRODUCTS.filter(p => p.category === product.category && p.id !== product.id).slice(0, 3);
+  const relatedProducts = products.filter(p => p.category === product.category && p.id !== product.id).slice(0, 3);
   const productReviews = INITIAL_REVIEWS.filter(r => r.productId === product.id);
 
   const handleAddToCart = () => {

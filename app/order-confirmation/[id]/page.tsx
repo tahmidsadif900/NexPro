@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { Order } from '@/lib/types';
 import { 
   CheckCircle2, Download, Printer, ShieldCheck, 
   Truck, Clock, MapPin, FileText, ArrowRight, Sparkles, Dog 
@@ -18,10 +19,41 @@ export default function OrderConfirmationPage() {
   const { orders } = useAuth();
   const { config, formatPrice } = useCurrency();
   const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
+  const [serverOrder, setServerOrder] = useState<Order | null>(null);
+  const [checkingServer, setCheckingServer] = useState(true);
 
-  const order = orders.find(o => o.id === id) || orders[0];
+  const localOrder = orders.find(o => o.id === id);
+
+  // If the order is not in this browser session (e.g. the page was
+  // reloaded or opened on another device), fetch it from the server DB.
+  useEffect(() => {
+    if (localOrder) return;
+    let cancelled = false;
+    fetch(`/api/orders/${id}`, { cache: 'no-store' })
+      .then(res => (res.ok ? res.json() : null))
+      .then(json => {
+        if (!cancelled && json?.success && json.order) setServerOrder(json.order);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setCheckingServer(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [id, localOrder]);
+
+  const order = localOrder || serverOrder;
 
   if (!order) {
+    if (checkingServer) {
+      return (
+        <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
+          <div className="w-10 h-10 mx-auto border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin" />
+          <p className="text-sm font-bold text-slate-500">Verifying order with the dispensary…</p>
+        </div>
+      );
+    }
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
         <h2 className="text-2xl font-bold text-slate-900">Order Record Not Found</h2>

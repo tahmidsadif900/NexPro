@@ -13,7 +13,10 @@ export default auth((req) => {
   const isAuthRoute = pathname.startsWith('/auth/login') || pathname.startsWith('/auth/register') || pathname.startsWith('/auth/forgot-password');
   const isAdminRoute = pathname.startsWith('/admin');
   const isVetRoute = pathname.startsWith('/vet');
-  const isCustomerRoute = pathname.startsWith('/customer');
+  const isCustomerRoute =
+    pathname.startsWith('/customer') ||
+    pathname.startsWith('/pets') ||
+    pathname.startsWith('/prescriptions');
 
   // 1. If user is logged in and trying to access auth pages (login/register), redirect to their home/dashboard
   if (isAuthRoute && isLoggedIn) {

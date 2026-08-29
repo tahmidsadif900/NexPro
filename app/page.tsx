@@ -8,16 +8,17 @@ import {
   Heart, CheckCircle2, ChevronRight, Dog, Cat, Bird, 
   Flame, Award, Lock, Zap 
 } from 'lucide-react';
-import { INITIAL_PRODUCTS } from '@/lib/data/initialProducts';
 import { VET_DOCTORS } from '@/lib/data/vetsData';
 import { INITIAL_REVIEWS } from '@/lib/data/samplePets';
 import { ProductCard } from '@/components/products/ProductCard';
 import { useCurrency } from '@/lib/store/currencyContext';
 import { useCart } from '@/lib/store/cartContext';
+import { useProducts } from '@/lib/hooks/useProducts';
 
 export default function HomePage() {
   const { formatPrice } = useCurrency();
   const { addItem } = useCart();
+  const { products: liveProducts } = useProducts();
 
   // Flash Sale Countdown Timer (Simulated)
   const [timeLeft, setTimeLeft] = useState({ hours: 14, minutes: 32, seconds: 45 });
@@ -38,8 +39,8 @@ export default function HomePage() {
   const [heroSpecies, setHeroSpecies] = useState<'Dog' | 'Cat' | 'Bird'>('Dog');
   const [heroWeight, setHeroWeight] = useState<number>(18);
 
-  const featuredProducts = INITIAL_PRODUCTS.filter(p => p.featured).slice(0, 4);
-  const flashSaleProducts = INITIAL_PRODUCTS.filter(p => p.flashSale).slice(0, 4);
+  const featuredProducts = liveProducts.filter(p => p.featured).slice(0, 4);
+  const flashSaleProducts = liveProducts.filter(p => p.flashSale).slice(0, 4);
 
   return (
     <div className="space-y-16 pb-20">

@@ -186,6 +186,34 @@ function LoginForm() {
         </button>
       </form>
 
+      {/* Demo Accounts (auto-seeded on first run) */}
+      <div className="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-4 space-y-2.5">
+        <p className="text-[11px] font-extrabold text-emerald-900 uppercase tracking-wider flex items-center gap-1.5">
+          <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+          Demo Accounts — click to autofill
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => { setEmail('admin@petmedicare.pro'); setPassword('Admin@123'); }}
+            className="text-left px-3 py-2 bg-white border border-emerald-200 rounded-xl hover:border-emerald-400 transition-colors"
+          >
+            <p className="text-[11px] font-extrabold text-slate-900">Pharmacist / Admin</p>
+            <p className="text-[10px] text-slate-500 font-mono">admin@petmedicare.pro</p>
+            <p className="text-[10px] text-slate-400">Full admin console access</p>
+          </button>
+          <button
+            type="button"
+            onClick={() => { setEmail('customer@petmedicare.pro'); setPassword('Customer@123'); }}
+            className="text-left px-3 py-2 bg-white border border-emerald-200 rounded-xl hover:border-emerald-400 transition-colors"
+          >
+            <p className="text-[11px] font-extrabold text-slate-900">Pet Parent / Customer</p>
+            <p className="text-[10px] text-slate-500 font-mono">customer@petmedicare.pro</p>
+            <p className="text-[10px] text-slate-400">Customer dashboard access</p>
+          </button>
+        </div>
+      </div>
+
       <p className="text-xs text-center text-slate-500">
         Don't have an account yet?{' '}
         <Link href="/auth/register" className="font-bold text-emerald-700 hover:underline">

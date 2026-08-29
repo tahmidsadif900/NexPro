@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server';
-import { INITIAL_PRODUCTS } from '@/lib/data/initialProducts';
+import { getProducts, saveProduct } from '@/lib/dataAccess';
 import { Product } from '@/lib/types';
 
-// In-memory cache for API mutations within the running node process
-let currentProducts: Product[] = [...INITIAL_PRODUCTS];
+export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
   try {
@@ -14,21 +13,22 @@ export async function GET(request: Request) {
     const rx = searchParams.get('rx');
     const sort = searchParams.get('sort');
 
-    let filtered = [...currentProducts];
+    const all = await getProducts();
+    let filtered = [...all];
 
     if (query) {
-      filtered = filtered.filter(p => 
+      filtered = filtered.filter(p =>
         p.name.toLowerCase().includes(query) ||
         p.genericName.toLowerCase().includes(query) ||
         p.brand.toLowerCase().includes(query) ||
         p.description.toLowerCase().includes(query) ||
         p.category.toLowerCase().includes(query) ||
-        p.tags.some(t => t.toLowerCase().includes(query))
+        (p.tags || []).some((t: string) => t.toLowerCase().includes(query))
       );
     }
 
     if (species && species !== 'All') {
-      filtered = filtered.filter(p => p.species.includes(species as any));
+      filtered = filtered.filter(p => (p.species || []).includes(species as any));
     }
 
     if (category && category !== 'All') {
@@ -50,10 +50,11 @@ export async function GET(request: Request) {
     return NextResponse.json({
       success: true,
       count: filtered.length,
-      total: currentProducts.length,
+      total: all.length,
       products: filtered
     });
   } catch (error) {
+    console.error('GET /api/products error:', error);
     return NextResponse.json({ success: false, error: 'Failed to fetch products' }, { status: 500 });
   }
 }
@@ -61,24 +62,25 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const newProduct: Product = {
+    const product: Product = {
       ...body,
       id: body.id || `custom-med-${Date.now()}`,
       sku: body.sku || `SKU-${Date.now().toString().slice(-6)}`,
-      rating: body.rating || 5.0,
-      reviewCount: body.reviewCount || 1,
-      inStock: body.stockCount > 0,
-      tags: body.tags || ['New Release', 'Veterinary Approved'],
-    };
+      rating: body.rating ?? 5.0,
+      reviewCount: body.reviewCount ?? 1,
+      inStock: (body.stockCount ?? 0) > 0,
+      tags: body.tags || ['New Release', 'Veterinary Approved']
+    } as Product;
 
-    currentProducts.unshift(newProduct);
+    await saveProduct(product);
 
     return NextResponse.json({
       success: true,
       message: 'Medication added successfully to dispensary catalog',
-      product: newProduct
+      product
     }, { status: 201 });
   } catch (error) {
+    console.error('POST /api/products error:', error);
     return NextResponse.json({ success: false, error: 'Failed to create product' }, { status: 500 });
   }
 }

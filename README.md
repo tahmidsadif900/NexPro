@@ -20,7 +20,7 @@
 **PetMediCare™ Pro** is engineered from the ground up for veterinary pharmaceutical retailers, animal hospital networks, pet care startups, and digital health dispensaries. It bridges pet parent e-commerce with strict veterinary clinical compliance.
 
 ### 🌟 Why This Web App Is 100% Ready To Sell (Commercial Assets):
-1. **Zero External Paid Dependencies Needed To Run:** Runs out-of-the-box in standalone mode with hybrid persistent storage (browser local database + in-memory API caching + full REST API layer) with zero monthly fees.
+1. **Zero External Services Needed To Run:** Runs out-of-the-box with an **embedded SQLite database** (WebAssembly engine, single file at `data/petmedicare.db`) plus a full REST API layer — no Postgres, no MongoDB, no Redis, no cloud DB account, zero monthly fees, works on any machine in any country.
 2. **Interactive Clinical Tool Suite:**
    - ⚡ **Veterinary Dosage Formula Engine (`/dosage-calculator`):** Body weight (kg/lbs) & species-specific milligram calculator.
    - ⚠️ **Drug Interaction & Contraindication Matrix (`/interaction-checker`):** Evaluates multi-drug combinations with severity alerts (🟢 Safe, 🟡 Caution, 🔴 Severe Contraindication).
@@ -45,6 +45,8 @@
 | **Invoice Engine** | jsPDF & jspdf-autotable | Client-side Vector PDF Generation with Dispensing Seals & QR Codes |
 | **Animation & FX** | canvas-confetti | Celebration effects on order completion |
 | **State Management** | React Context + LocalStorage Sync | Persistent Cart, Currency, Authentication Role Switcher, Notifications |
+| **Database** | Embedded SQLite (sql.js WebAssembly) | Single-file `data/petmedicare.db`, auto-created & auto-seeded on first run, survives restarts, zero native binaries |
+| **Authentication** | NextAuth v5 (JWT, Credentials + optional Google/Apple) | Role-based access control (CUSTOMER / VET / ADMIN) enforced in Edge middleware |
 | **Runtime Port** | `0.0.0.0:3000` | Full Cloud & Docker Container Compatibility |
 
 ---
@@ -109,6 +111,12 @@ NexPro/
 ├── lib/
 │   ├── types.ts                      # Full TypeScript interfaces
 │   ├── utils.ts                      # PDF generator, calculateDosage, formatting helpers
+│   ├── sqlite.ts                     # Embedded SQLite engine (sql.js/WASM) + schema + file persistence
+│   ├── db.ts                         # Prisma-style data client on the embedded SQLite store
+│   ├── dataAccess.ts                 # Repository layer (products, orders, Rx, analytics) + static fallbacks
+│   ├── seed.ts                       # First-run auto-seed (catalog, demo order/Rx, demo accounts)
+│   ├── hooks/
+│   │   └── useProducts.ts            # Client hook: live server catalog with instant bundled fallback
 │   ├── data/
 │   │   ├── initialProducts.ts        # 40+ authentic veterinary pharmaceutical catalog
 │   │   ├── interactionsData.ts       # Clinical drug interaction database
@@ -144,23 +152,46 @@ npm install
 npm run dev
 # App listens on http://localhost:3000 (binds to 0.0.0.0:3000)
 ```
+> No database setup required. On the first API request the app automatically
+> creates `data/petmedicare.db`, builds the schema and seeds the catalog, a
+> demo order, a demo prescription and the demo accounts below.
+
+**Demo accounts (auto-seeded on first run):**
+
+| Role | Email | Password | Access |
+|---|---|---|---|
+| Pharmacist / Admin | `admin@petmedicare.pro` | `Admin@123` | Full admin console (`/admin`) |
+| Pet Parent / Customer | `customer@petmedicare.pro` | `Customer@123` | Customer dashboard |
+
+Useful scripts:
+```bash
+npm run seed        # (re)seed the database (idempotent)
+npm run db:reset    # wipe catalog/orders/Rx and reseed from scratch
+```
 
 ### 3. Production Build & Start
 ```bash
 npm run build
 npm start
 ```
+> **Production checklist:** set a strong `AUTH_SECRET` (`openssl rand -base64 32`)
+> and your public URL in `NEXTAUTH_URL`, and change the seeded passwords.
 
 ---
 
 ## 🌐 1-Click Deployment Options
 
-### Deploy to Vercel (Recommended)
+### Deploy to Vercel
 1. Push this repository to your GitHub account.
 2. Go to [Vercel](https://vercel.com) and click **"New Project"**.
-3. Import `NexPro` and click **"Deploy"** (Zero custom build settings needed!).
+3. Import `NexPro` and click **"Deploy"** (zero custom build settings needed).
 
-### Deploy with Docker
+> ⚠️ **Storage note:** Vercel's filesystem is ephemeral, so the SQLite file
+> (orders, admin edits) resets on every deployment. For persistent multi-user
+> data, prefer the Docker/VPS option below — or swap the embedded SQLite layer
+> (`lib/sqlite.ts` + `lib/db.ts`) for a hosted Postgres in one place.
+
+### Deploy with Docker / Any VPS (Recommended for persistent data)
 ```dockerfile
 FROM node:18-alpine AS runner
 WORKDIR /app

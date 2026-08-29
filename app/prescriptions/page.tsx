@@ -1,17 +1,40 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import { 
-  FileText, UploadCloud, CheckCircle2, ShieldCheck, 
-  Clock, Plus, AlertCircle, Sparkles, Dog 
+import {
+  FileText, UploadCloud, CheckCircle2, ShieldCheck,
+  Clock, Plus, AlertCircle, Sparkles, Dog
 } from 'lucide-react';
 import { useAuth } from '@/lib/store/authContext';
 import { useNotification } from '@/lib/store/notificationsContext';
+import { Prescription } from '@/lib/types';
 
 export default function PrescriptionsPage() {
-  const { prescriptions, addPrescription, pets } = useAuth();
+  const { prescriptions: localPrescriptions, addPrescription, pets } = useAuth();
   const { showToast } = useNotification();
+  const [serverRx, setServerRx] = useState<Prescription[]>([]);
+
+  // Pull the shared prescription register from the server (SQLite) so the
+  // queue is consistent across the customer vault and the admin console.
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/prescriptions', { cache: 'no-store' })
+      .then(res => (res.ok ? res.json() : null))
+      .then(json => {
+        if (!cancelled && json?.success) setServerRx(json.prescriptions || []);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const prescriptions = useMemo(() => {
+    const byId = new Map<string, Prescription>();
+    [...serverRx, ...localPrescriptions].forEach(r => byId.set(r.id, r));
+    return Array.from(byId.values());
+  }, [serverRx, localPrescriptions]);
 
   const [isUploading, setIsUploading] = useState(false);
   const [petName, setPetName] = useState(pets[0]?.name || 'Maximus');
@@ -22,7 +45,7 @@ export default function PrescriptionsPage() {
   const handleUploadSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    addPrescription({
+    const newRx: Omit<Prescription, 'id' | 'uploadedAt'> = {
       petName,
       petSpecies: 'Dog',
       petAge: '4 Years',
@@ -44,7 +67,23 @@ export default function PrescriptionsPage() {
       medications: [
         { name: medicationName, dosage: '1 unit', frequency: 'As directed', duration: '6 Months', refillsLeft: 5 }
       ]
-    });
+    };
+
+    const createdRx = addPrescription(newRx);
+
+    // Persist to the shared server register (SQLite)
+    fetch('/api/prescriptions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(createdRx)
+    })
+      .then(res => (res.ok ? res.json() : null))
+      .then(json => {
+        if (json?.success && json.prescription) {
+          setServerRx(prev => [json.prescription, ...prev]);
+        }
+      })
+      .catch(() => {});
 
     showToast('success', 'Prescription Registered & Verified', `Rx for ${medicationName} is ready for 1-click dispensing.`);
     setIsUploading(false);

@@ -3,6 +3,7 @@ import { PrismaAdapter } from '@auth/prisma-adapter';
 import Credentials from 'next-auth/providers/credentials';
 import bcrypt from 'bcryptjs';
 import { db } from '@/lib/db';
+import { seedIfEmpty } from '@/lib/seed';
 import { LoginSchema } from '@/lib/validations/auth';
 import { authConfig } from '@/auth.config';
 
@@ -21,10 +22,6 @@ export const {
   signOut,
 } = NextAuth({
   adapter: getPrismaAdapter(),
-  session: {
-    strategy: 'jwt',
-    maxAge: 30 * 24 * 60 * 60, // 30 Days session lifetime
-  },
   secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || 'super_secret_enterprise_jwt_encryption_key_2026_petmeds',
   ...authConfig,
   providers: [
@@ -45,6 +42,9 @@ export const {
         const { email, password } = validatedFields.data;
 
         try {
+          // Ensure demo accounts + catalog exist before the first login
+          await seedIfEmpty();
+
           const user = await (db as any).user.findUnique({
             where: { email },
           });
@@ -76,6 +76,10 @@ export const {
     }),
   ],
   callbacks: {
+    // Inherit the edge-safe jwt/session/authorized callbacks from the shared
+    // config (auth.config.ts) so the middleware and runtime stay in sync.
+    ...authConfig.callbacks,
+
     async signIn({ user, account }) {
       if (account && (account.provider === 'google' || account.provider === 'apple')) {
         if (!user.email) return false;
@@ -118,34 +122,6 @@ export const {
         }
       }
       return true;
-    },
-
-    async jwt({ token, user, trigger, session }) {
-      if (user) {
-        token.id = user.id;
-        token.role = user.role;
-        token.phoneNumber = user.phoneNumber;
-        token.isVerified = user.isVerified;
-      }
-
-      if (trigger === 'update' && session?.user) {
-        token.name = session.user.name;
-        token.role = session.user.role;
-        token.phoneNumber = session.user.phoneNumber;
-        token.isVerified = session.user.isVerified;
-      }
-
-      return token;
-    },
-
-    async session({ session, token }) {
-      if (token && session.user) {
-        session.user.id = token.id as string;
-        session.user.role = (token.role as any) || 'CUSTOMER';
-        session.user.phoneNumber = token.phoneNumber as string | null;
-        session.user.isVerified = (token.isVerified as boolean) || false;
-      }
-      return session;
     },
   },
 });
