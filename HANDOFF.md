@@ -26,16 +26,24 @@ A complete, production-grade pet medicine sales platform:
 
 ## 2. Getting started (zero installation)
 
-The store is already running. You only need:
+The store is already running. You only need **one link**:
 
 | What | Where |
 |---|---|
-| **Store URL** | *(insert your live URL here, e.g. https://yourstore.example.com)* |
-| **Admin login** | `admin@petmedicare.pro` / `Admin@123` |
-| **Customer demo** | `customer@petmedicare.pro` / `Customer@123` |
+| **Welcome / setup page** | *(insert your live URL + `/welcome` — e.g. https://yourstore.example.com/welcome)* |
 
-Open the store URL in any browser (desktop, tablet, or phone). Log in at
-`/auth/login` with the admin account → you land in the full control console.
+Open that page in any browser (desktop, tablet, or phone). It shows your
+store credentials with a copy button, a tour of everything included, and a
+5-minute first-steps checklist. Log in at `/auth/login` with the admin
+account → you land in the full control console at `/admin`.
+
+<details>
+<summary>Credentials (shown on the /welcome page too)</summary>
+
+- **Admin / owner:** `admin@petmedicare.pro` / `Admin@123`
+- **Customer demo:** `customer@petmedicare.pro` / `Customer@123`
+
+</details>
 
 ### ⚠️ First things to do (5 minutes)
 1. **Change the admin password** — register a new account at `/auth/register`
