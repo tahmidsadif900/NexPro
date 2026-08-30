@@ -137,6 +137,26 @@ NexPro/
 
 ## 🚀 Quick Start (Local & Production)
 
+### Option A — Hosted Handoff (Buyer installs NOTHING)
+Run the production server on any always-on machine/VPS and hand the buyer just a **URL + admin credentials**:
+
+```bash
+npm install
+npm run build
+npm start            # app is live on http://<your-server>:3000
+```
+
+Then send the buyer:
+- **Store URL** — e.g. `https://petshop.example.com` (buyer opens it in any browser, any device)
+- **Admin login** — `admin@petmedicare.pro` / `Admin@123` → full control console at `/admin`
+  (change the password in the DB before handing over, or create a new account at `/auth/register`)
+
+The buyer then manages the entire business from the browser: catalog, prices,
+stock, order pipeline, prescription approvals, revenue analytics. No software
+to install on their side — the database lives on the server you run.
+
+### Option B — Self-Hosted (buyer runs it themselves)
+
 ### 1. Installation
 ```bash
 # Clone repository
