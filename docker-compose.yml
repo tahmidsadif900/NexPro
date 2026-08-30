@@ -1,0 +1,14 @@
+services:
+  petmedicare:
+    build: .
+    container_name: petmedicare-pro
+    ports:
+      - "3000:3000"
+    environment:
+      # Set a strong secret for production:  openssl rand -base64 32
+      AUTH_SECRET: "petmedicare_change_me_in_production"
+      NEXTAUTH_URL: "http://localhost:3000"
+    volumes:
+      # The embedded SQLite database persists here (survives container restarts)
+      - ./data:/app/data
+    restart: unless-stopped
