@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
-import { INITIAL_PRODUCTS } from '@/lib/data/initialProducts';
-import { Product } from '@/lib/types';
+import { getProduct, updateProduct, deleteProduct } from '@/lib/dataAccess';
+
+export const dynamic = 'force-dynamic';
 
 export async function GET(
   request: Request,
   { params }: { params: { id: string } }
 ) {
-  const { id } = params;
-  const product = INITIAL_PRODUCTS.find(p => p.id === id);
+  const product = await getProduct(params.id);
 
   if (!product) {
     return NextResponse.json({ success: false, error: 'Product not found' }, { status: 404 });
@@ -21,21 +21,20 @@ export async function PUT(
   { params }: { params: { id: string } }
 ) {
   try {
-    const { id } = params;
     const body = await request.json();
-    
-    // In-memory update
-    const index = INITIAL_PRODUCTS.findIndex(p => p.id === id);
-    if (index > -1) {
-      INITIAL_PRODUCTS[index] = { ...INITIAL_PRODUCTS[index], ...body };
+    const updated = await updateProduct(params.id, body);
+
+    if (!updated) {
+      return NextResponse.json({ success: false, error: 'Product not found' }, { status: 404 });
     }
 
     return NextResponse.json({
       success: true,
       message: 'Product updated successfully',
-      product: { ...INITIAL_PRODUCTS[index], ...body }
+      product: updated
     });
   } catch (error) {
+    console.error('PUT /api/products/[id] error:', error);
     return NextResponse.json({ success: false, error: 'Failed to update' }, { status: 500 });
   }
 }
@@ -44,10 +43,14 @@ export async function DELETE(
   request: Request,
   { params }: { params: { id: string } }
 ) {
-  const { id } = params;
-  const index = INITIAL_PRODUCTS.findIndex(p => p.id === id);
-  if (index > -1) {
-    INITIAL_PRODUCTS.splice(index, 1);
+  try {
+    const ok = await deleteProduct(params.id);
+    if (!ok) {
+      return NextResponse.json({ success: false, error: 'Product not found' }, { status: 404 });
+    }
+    return NextResponse.json({ success: true, message: 'Product deleted from inventory' });
+  } catch (error) {
+    console.error('DELETE /api/products/[id] error:', error);
+    return NextResponse.json({ success: false, error: 'Failed to delete product' }, { status: 500 });
   }
-  return NextResponse.json({ success: true, message: 'Product deleted from inventory' });
 }

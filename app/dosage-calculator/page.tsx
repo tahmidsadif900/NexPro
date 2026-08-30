@@ -9,10 +9,12 @@ import { INITIAL_PRODUCTS } from '@/lib/data/initialProducts';
 import { calculateDosage } from '@/lib/utils';
 import { useCart } from '@/lib/store/cartContext';
 import { useNotification } from '@/lib/store/notificationsContext';
+import { useProducts } from '@/lib/hooks/useProducts';
 
 export default function DosageCalculatorPage() {
   const { addItem } = useCart();
   const { showToast } = useNotification();
+  const { products: liveProducts } = useProducts();
 
   const [selectedProductId, setSelectedProductId] = useState<string>(INITIAL_PRODUCTS[0].id);
   const [species, setSpecies] = useState<'Dog' | 'Cat' | 'Bird' | 'Small Pet' | 'Horse'>('Dog');
@@ -20,7 +22,7 @@ export default function DosageCalculatorPage() {
   const [weightUnit, setWeightUnit] = useState<'kg' | 'lbs'>('kg');
   const [age, setAge] = useState<number>(4);
 
-  const selectedProduct = INITIAL_PRODUCTS.find(p => p.id === selectedProductId) || INITIAL_PRODUCTS[0];
+  const selectedProduct = liveProducts.find(p => p.id === selectedProductId) || liveProducts[0];
   const dosageResult = calculateDosage(selectedProduct, species, weight, weightUnit);
 
   const handleAddCalculatedMed = () => {
@@ -70,7 +72,7 @@ export default function DosageCalculatorPage() {
               onChange={(e) => setSelectedProductId(e.target.value)}
               className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:outline-none focus:border-emerald-500"
             >
-              {INITIAL_PRODUCTS.map(p => (
+              {liveProducts.map(p => (
                 <option key={p.id} value={p.id}>
                   {p.name} ({p.genericName})
                 </option>

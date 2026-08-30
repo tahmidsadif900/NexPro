@@ -1,17 +1,40 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import { 
-  Search, Truck, ShieldCheck, Clock, CheckCircle2, 
-  MapPin, AlertCircle, ArrowRight 
+import {
+  Search, Truck, ShieldCheck, Clock, CheckCircle2,
+  MapPin, AlertCircle, ArrowRight
 } from 'lucide-react';
 import { useAuth } from '@/lib/store/authContext';
 import { useCurrency } from '@/lib/store/currencyContext';
+import { Order } from '@/lib/types';
 
 export default function TrackOrderPage() {
-  const { orders } = useAuth();
+  const { orders: localOrders } = useAuth();
   const { formatPrice } = useCurrency();
+  const [serverOrders, setServerOrders] = useState<Order[]>([]);
+
+  // Merge this browser's session orders with every order stored on the
+  // server, so any order can be tracked on any device.
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/orders', { cache: 'no-store' })
+      .then(res => (res.ok ? res.json() : null))
+      .then(json => {
+        if (!cancelled && json?.success) setServerOrders(json.orders || []);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const orders = useMemo(() => {
+    const byId = new Map<string, Order>();
+    [...serverOrders, ...localOrders].forEach(o => byId.set(o.id, o));
+    return Array.from(byId.values());
+  }, [serverOrders, localOrders]);
 
   const [searchCode, setSearchCode] = useState('');
   const [searchedOrder, setSearchedOrder] = useState<any>(orders[0] || null);

@@ -6,6 +6,7 @@ import { AuthError } from 'next-auth';
 import { db } from '@/lib/db';
 import { signIn, signOut } from '@/auth';
 import { sendPasswordResetEmail } from '@/lib/mail';
+import { seedIfEmpty } from '@/lib/seed';
 import {
   RegisterSchema,
   LoginSchema,
@@ -33,6 +34,9 @@ export async function registerUser(values: RegisterInput) {
     }
 
     const { name, email, phoneNumber, password, role } = validatedFields.data;
+
+    // Ensure the database is initialized before any user write
+    await seedIfEmpty();
 
     // Check duplicate email
     const existingEmail = await (db as any).user.findUnique({

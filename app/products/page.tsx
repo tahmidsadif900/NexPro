@@ -6,16 +6,17 @@ import {
   Filter, Search, Grid, List, X, Sparkles, 
   RotateCcw, SlidersHorizontal, Check, ShieldCheck 
 } from 'lucide-react';
-import { INITIAL_PRODUCTS } from '@/lib/data/initialProducts';
 import { ProductCard } from '@/components/products/ProductCard';
 import { Species, Category, Product } from '@/lib/types';
 import { useCurrency } from '@/lib/store/currencyContext';
 import { useAuth } from '@/lib/store/authContext';
+import { useProducts } from '@/lib/hooks/useProducts';
 
 function ProductsContent() {
   const searchParams = useSearchParams();
   const { formatPrice } = useCurrency();
   const { wishlist } = useAuth();
+  const { products: liveProducts } = useProducts();
 
   // Filter States
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
@@ -57,7 +58,7 @@ function ProductsContent() {
 
   // Filtering Logic
   const filteredProducts = useMemo(() => {
-    return INITIAL_PRODUCTS.filter(product => {
+    return liveProducts.filter(product => {
       // Wishlist only
       if (isOnlyWishlist && !wishlist.includes(product.id)) {
         return false;
@@ -103,7 +104,7 @@ function ProductsContent() {
       if (sortBy === 'popular') return b.reviewCount - a.reviewCount;
       return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
     });
-  }, [searchQuery, selectedSpecies, selectedCategory, rxFilter, maxPrice, inStockOnly, sortBy, isOnlyWishlist, wishlist]);
+  }, [liveProducts, searchQuery, selectedSpecies, selectedCategory, rxFilter, maxPrice, inStockOnly, sortBy, isOnlyWishlist, wishlist]);
 
   const clearAllFilters = () => {
     setSearchQuery('');

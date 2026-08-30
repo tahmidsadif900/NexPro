@@ -112,13 +112,30 @@ export default function CheckoutPage() {
       pharmacistSignature: 'Dr. Sarah Jenkins, DVM #984210'
     };
 
-    setTimeout(() => {
-      addOrder(newOrder);
+    setTimeout(async () => {
+      // Persist the order on the server (SQLite) so it appears in the
+      // admin fulfillment pipeline and order tracking immediately.
+      let finalOrder: Order = newOrder;
+      try {
+        const res = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newOrder)
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.order) finalOrder = json.order;
+        }
+      } catch {
+        // Offline tolerance — keep the order in the local session
+      }
+
+      addOrder(finalOrder);
       clearCart();
       triggerConfetti();
-      showToast('success', 'Order Placed Successfully!', `Order #${orderNumber} is now sent to veterinary dispensary.`);
+      showToast('success', 'Order Placed Successfully!', `Order #${finalOrder.orderNumber} is now sent to veterinary dispensary.`);
       setIsProcessing(false);
-      router.push(`/order-confirmation/${newOrder.id}`);
+      router.push(`/order-confirmation/${finalOrder.id}`);
     }, 1200);
   };
 
